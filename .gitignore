@@ -1,0 +1,54 @@
+# Build output
+bin/
+obj/
+publish/
+artifacts/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+*.pdb
+*.exe
+*.dll
+*.nupkg
+*.msi
+
+# Visual Studio / Rider / VS Code
+.vs/
+.vscode/
+.idea/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.DotSettings.user
+
+# Test output
+TestResults/
+*.trx
+*.coverage
+*.coverlet.json
+
+# Inno Setup intermediate files
+installer/*.tmp
+*.iss.bak
+
+# Runtime data and personal configuration
+settings.json
+monitor.db
+monitor.db-shm
+monitor.db-wal
+app.log
+*.log
+
+# Secrets and signing material
+*.pfx
+*.snk
+*.cer
+.env
+secrets.json
+
+# OS metadata
+Thumbs.db
+desktop.ini
+.DS_Store

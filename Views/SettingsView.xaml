@@ -1,0 +1,470 @@
+<UserControl x:Class="PcMonitor.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <Style x:Key="SettingLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="26,22,26,28">
+            <TextBlock Text="Settings" Style="{StaticResource PageTitle}" />
+            <TextBlock Text="Tune sampling, display, alerts and data retention. Changes are saved automatically."
+                       Style="{StaticResource PageSubtitle}" />
+
+            <Grid Margin="0,18,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Margin="0,0,9,0">
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Appearance" Style="{StaticResource SectionTitle}" />
+                            <Grid Margin="0,12,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Theme" Style="{StaticResource SettingLabel}" />
+                                <ComboBox Grid.Column="1" Width="170" ItemsSource="{Binding Themes}"
+                                          SelectedItem="{Binding Theme}" />
+                            </Grid>
+                            <Grid Margin="0,10,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Speed display mode" Style="{StaticResource SettingLabel}" />
+                                <ComboBox Grid.Column="1" Width="170" ItemsSource="{Binding SpeedDisplayModeOptions}"
+                                          SelectedItem="{Binding SpeedMode}" />
+                            </Grid>
+                            <TextBlock Text="Automatic switches each direction between KB/s and MB/s at 1,000 KB/s. Download and upload choose independently. Fixed KB/s, MB/s and Mbps modes are also available."
+                                       Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}" Margin="0,10,0,0">
+                        <StackPanel>
+                            <TextBlock Text="Startup and behavior" Style="{StaticResource SectionTitle}" />
+                            <CheckBox Style="{StaticResource ToggleSwitch}" Content="Start with Windows"
+                                      IsChecked="{Binding StartWithWindows}" Margin="0,12,0,0" />
+                            <CheckBox Style="{StaticResource ToggleSwitch}" Content="Start minimized to tray"
+                                      IsChecked="{Binding StartMinimized}" Margin="0,10,0,0" />
+                            <CheckBox Style="{StaticResource ToggleSwitch}" Content="Close button minimizes to tray"
+                                      IsChecked="{Binding MinimizeToTray}" Margin="0,10,0,0" />
+                            <CheckBox Style="{StaticResource ToggleSwitch}" Content="Show floating desktop widget"
+                                      IsChecked="{Binding ShowFloatingWidget}" Margin="0,10,0,0" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}" Margin="0,10,0,0">
+                        <StackPanel>
+                            <TextBlock Text="Tray indicators" Style="{StaticResource SectionTitle}" />
+                            <TextBlock Text="The tray icon renders the first enabled indicator. All enabled values appear in the tooltip and the floating widget."
+                                       Style="{StaticResource MutedText}" Margin="0,4,0,0" />
+                            <CheckBox Style="{StaticResource ToggleSwitch}" Content="CPU usage"
+                                      IsChecked="{Binding ShowTrayCpu}" Margin="0,12,0,0" />
+                            <CheckBox Style="{StaticResource ToggleSwitch}" Content="Memory usage"
+                                      IsChecked="{Binding ShowTrayRam}" Margin="0,10,0,0" />
+                            <CheckBox Style="{StaticResource ToggleSwitch}" Content="GPU usage"
+                                      IsChecked="{Binding ShowTrayGpu}" Margin="0,10,0,0" />
+                            <CheckBox Style="{StaticResource ToggleSwitch}" Content="Download speed"
+                                      IsChecked="{Binding ShowTrayDownload}" Margin="0,10,0,0" />
+                            <CheckBox Style="{StaticResource ToggleSwitch}" Content="Upload speed"
+                                      IsChecked="{Binding ShowTrayUpload}" Margin="0,10,0,0" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}" Margin="0,10,0,0">
+                        <StackPanel>
+                            <TextBlock Text="Taskbar readout" Style="{StaticResource SectionTitle}" />
+                            <TextBlock Style="{StaticResource MutedText}" Margin="0,4,0,0" TextWrapping="Wrap"
+                                       Text="Embeds a live readout inside the Windows taskbar itself, immediately left of the notification area. It is a child window of the taskbar, so it moves and hides with the taskbar — not a floating overlay. Windows has no public API for custom taskbar content, so this uses the shell taskbar window directly and reattaches if Explorer restarts." />
+
+                            <CheckBox Style="{StaticResource ToggleSwitch}" Content="Show hardware readout in the taskbar"
+                                      IsChecked="{Binding ShowTaskbarPanel}" Margin="0,12,0,0" />
+
+                            <Grid Margin="0,8,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding TaskbarStatus}" Style="{StaticResource MutedText}"
+                                           TextWrapping="Wrap" VerticalAlignment="Center" />
+                                <Button Grid.Column="1" Content="Retry embedding" Margin="12,0,0,0"
+                                        Style="{StaticResource SecondaryButton}"
+                                        Command="{Binding RetryTaskbarCommand}" />
+                            </Grid>
+
+                            <TextBlock Text="INDICATORS" Style="{StaticResource MetricLabel}" Margin="0,14,0,0" />
+                            <WrapPanel Margin="0,6,0,0">
+                                <CheckBox Style="{StaticResource ToggleSwitch}" Content="CPU" Margin="0,0,18,8"
+                                          IsChecked="{Binding TaskbarShowCpu}" />
+                                <CheckBox Style="{StaticResource ToggleSwitch}" Content="RAM" Margin="0,0,18,8"
+                                          IsChecked="{Binding TaskbarShowRam}" />
+                                <CheckBox Style="{StaticResource ToggleSwitch}" Content="GPU" Margin="0,0,18,8"
+                                          IsChecked="{Binding TaskbarShowGpu}" />
+                                <CheckBox Style="{StaticResource ToggleSwitch}" Content="Disk" Margin="0,0,18,8"
+                                          IsChecked="{Binding TaskbarShowDisk}" />
+                                <CheckBox Style="{StaticResource ToggleSwitch}" Content="Download" Margin="0,0,18,8"
+                                          IsChecked="{Binding TaskbarShowDownload}" />
+                                <CheckBox Style="{StaticResource ToggleSwitch}" Content="Upload" Margin="0,0,18,8"
+                                          IsChecked="{Binding TaskbarShowUpload}" />
+                            </WrapPanel>
+
+                            <TextBlock Text="DETAILS" Style="{StaticResource MetricLabel}" Margin="0,6,0,0" />
+                            <WrapPanel Margin="0,6,0,0">
+                                <CheckBox Style="{StaticResource ToggleSwitch}" Content="CPU model" Margin="0,0,18,8"
+                                          IsChecked="{Binding TaskbarShowCpuModel}" />
+                                <CheckBox Style="{StaticResource ToggleSwitch}" Content="CPU temp" Margin="0,0,18,8"
+                                          IsChecked="{Binding TaskbarShowCpuTemp}" />
+                                <CheckBox Style="{StaticResource ToggleSwitch}" Content="RAM used/total" Margin="0,0,18,8"
+                                          IsChecked="{Binding TaskbarShowRamDetail}" />
+                                <CheckBox Style="{StaticResource ToggleSwitch}" Content="GPU model" Margin="0,0,18,8"
+                                          IsChecked="{Binding TaskbarShowGpuModel}" />
+                                <CheckBox Style="{StaticResource ToggleSwitch}" Content="GPU temp" Margin="0,0,18,8"
+                                          IsChecked="{Binding TaskbarShowGpuTemp}" />
+                                <CheckBox Style="{StaticResource ToggleSwitch}" Content="VRAM" Margin="0,0,18,8"
+                                          IsChecked="{Binding TaskbarShowVram}" />
+                            </WrapPanel>
+
+                            <Grid Margin="0,8,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Format" Style="{StaticResource SettingLabel}" />
+                                <ComboBox Grid.Column="1" Width="170" ItemsSource="{Binding TaskbarFormatOptions}"
+                                          SelectedItem="{Binding TaskbarFormat}" />
+                            </Grid>
+                            <Grid Margin="0,10,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Update frequency" Style="{StaticResource SettingLabel}" />
+                                <ComboBox Grid.Column="1" Width="170" ItemsSource="{Binding TaskbarIntervalOptions}"
+                                          SelectedItem="{Binding TaskbarUpdateMs}"
+                                          ItemStringFormat="{}{0} ms" />
+                            </Grid>
+
+                            <TextBlock Text="APPEARANCE" Style="{StaticResource MetricLabel}" Margin="0,14,0,0" />
+                            <Grid Margin="0,8,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Colours" Style="{StaticResource SettingLabel}" />
+                                <ComboBox Grid.Column="1" Width="170" ItemsSource="{Binding TaskbarColorModeOptions}"
+                                          SelectedItem="{Binding TaskbarColorMode}" />
+                            </Grid>
+                            <Grid Margin="0,10,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Custom background (#RRGGBB)" Style="{StaticResource SettingLabel}" />
+                                <TextBox Grid.Column="1" Width="170" Style="{StaticResource ModernTextBox}"
+                                         Text="{Binding TaskbarBackgroundColor, UpdateSourceTrigger=LostFocus}" />
+                            </Grid>
+                            <Grid Margin="0,10,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Custom label colour" Style="{StaticResource SettingLabel}" />
+                                <TextBox Grid.Column="1" Width="170" Style="{StaticResource ModernTextBox}"
+                                         Text="{Binding TaskbarLabelColor, UpdateSourceTrigger=LostFocus}" />
+                            </Grid>
+                            <Grid Margin="0,10,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Custom value colour" Style="{StaticResource SettingLabel}" />
+                                <TextBox Grid.Column="1" Width="170" Style="{StaticResource ModernTextBox}"
+                                         Text="{Binding TaskbarValueColor, UpdateSourceTrigger=LostFocus}" />
+                            </Grid>
+                            <Grid Margin="0,10,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Font" Style="{StaticResource SettingLabel}" />
+                                <TextBox Grid.Column="1" Width="170" Style="{StaticResource ModernTextBox}"
+                                         Text="{Binding TaskbarFontFamily, UpdateSourceTrigger=LostFocus}" />
+                            </Grid>
+                            <Grid Margin="0,10,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Font size" Style="{StaticResource SettingLabel}" />
+                                <ComboBox Grid.Column="1" Width="170" ItemsSource="{Binding TaskbarFontSizeOptions}"
+                                          SelectedItem="{Binding TaskbarFontSize}"
+                                          ItemStringFormat="{}{0} pt" />
+                            </Grid>
+                            <Grid Margin="0,10,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Padding" Style="{StaticResource SettingLabel}" />
+                                <ComboBox Grid.Column="1" Width="170" ItemsSource="{Binding TaskbarPaddingOptions}"
+                                          SelectedItem="{Binding TaskbarPadding}"
+                                          ItemStringFormat="{}{0} px" />
+                            </Grid>
+                            <Grid Margin="0,10,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Item spacing" Style="{StaticResource SettingLabel}" />
+                                <ComboBox Grid.Column="1" Width="170" ItemsSource="{Binding TaskbarSpacingOptions}"
+                                          SelectedItem="{Binding TaskbarItemSpacing}"
+                                          ItemStringFormat="{}{0} px" />
+                            </Grid>
+                            <TextBlock Style="{StaticResource MutedText}" Margin="0,6,0,0" TextWrapping="Wrap"
+                                       Text="Auto follows the Windows light/dark taskbar and accent colour. Custom colours use #RRGGBB. Sizes scale with display DPI." />
+
+                            <TextBlock Text="Indicator order" Style="{StaticResource SettingLabel}" Margin="0,12,0,0" />
+                            <Grid Margin="0,6,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <ListBox ItemsSource="{Binding TaskbarOrderView}"
+                                         SelectedItem="{Binding SelectedTaskbarOrder}"
+                                         Background="Transparent" BorderThickness="1"
+                                         BorderBrush="{DynamicResource BorderBrush}" Height="132">
+                                    <ListBox.ItemContainerStyle>
+                                        <Style TargetType="ListBoxItem">
+                                            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+                                            <Setter Property="Padding" Value="8,5" />
+                                        </Style>
+                                    </ListBox.ItemContainerStyle>
+                                </ListBox>
+                                <StackPanel Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Top">
+                                    <Button Content="&#x2191;" Style="{StaticResource SecondaryButton}" Width="42"
+                                            Height="34" Command="{Binding MoveTaskbarUpCommand}" />
+                                    <Button Content="&#x2193;" Style="{StaticResource SecondaryButton}" Width="42"
+                                            Height="34" Margin="0,6,0,0" Command="{Binding MoveTaskbarDownCommand}" />
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock Style="{StaticResource MutedText}" Margin="0,6,0,0" TextWrapping="Wrap"
+                                       Text="Order applies left to right. Formats: Labels (CPU 12%), Compact (C 12%), Values (12%). Speed units follow the setting above." />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Margin="9,0,0,0">
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Performance" Style="{StaticResource SectionTitle}" />
+                            <Grid Margin="0,12,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Refresh interval" Style="{StaticResource SettingLabel}" />
+                                <ComboBox Grid.Column="1" Width="170" ItemsSource="{Binding RefreshIntervalOptions}"
+                                          SelectedItem="{Binding RefreshIntervalMs}"
+                                          ItemStringFormat="{}{0} ms" />
+                            </Grid>
+                            <Grid Margin="0,10,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="GPU sampling" Style="{StaticResource SettingLabel}" />
+                                <ComboBox Grid.Column="1" Width="170" ItemsSource="{Binding GpuIntervalOptions}"
+                                          SelectedItem="{Binding GpuIntervalMs}"
+                                          ItemStringFormat="{}{0} ms" />
+                            </Grid>
+                            <Grid Margin="0,10,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Graph sampling" Style="{StaticResource SettingLabel}" />
+                                <ComboBox Grid.Column="1" Width="170" ItemsSource="{Binding GraphIntervalOptions}"
+                                          SelectedItem="{Binding GraphIntervalMs}"
+                                          ItemStringFormat="{}{0} ms" />
+                            </Grid>
+                            <Grid Margin="0,10,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Per-app sampling" Style="{StaticResource SettingLabel}" />
+                                <ComboBox Grid.Column="1" Width="170" ItemsSource="{Binding ProcessIntervalOptions}"
+                                          SelectedItem="{Binding ProcessSampleIntervalMs}"
+                                          ItemStringFormat="{}{0} ms" />
+                            </Grid>
+                            <Grid Margin="0,10,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Alert cooldown" Style="{StaticResource SettingLabel}" />
+                                <ComboBox Grid.Column="1" Width="170" ItemsSource="{Binding CooldownOptions}"
+                                          SelectedItem="{Binding CooldownSeconds}"
+                                          ItemStringFormat="{}{0} seconds" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}" Margin="0,10,0,0">
+                        <StackPanel>
+                            <TextBlock Text="Alerts" Style="{StaticResource SectionTitle}" />
+                            <TextBlock Text="Notifications appear as tray balloons and respect the cooldown above."
+                                       Style="{StaticResource MutedText}" Margin="0,4,0,0" />
+
+                            <Grid Margin="0,12,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <CheckBox Style="{StaticResource ToggleSwitch}" Content="High CPU"
+                                          IsChecked="{Binding CpuAlertEnabled}" />
+                                <TextBox Grid.Column="1" Width="64" Style="{StaticResource ModernTextBox}"
+                                         Text="{Binding CpuThreshold}" />
+                                <TextBlock Grid.Column="2" Text="%" Style="{StaticResource SettingLabel}" Margin="6,0,0,0" />
+                            </Grid>
+
+                            <Grid Margin="0,10,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <CheckBox Style="{StaticResource ToggleSwitch}" Content="High memory"
+                                          IsChecked="{Binding RamAlertEnabled}" />
+                                <TextBox Grid.Column="1" Width="64" Style="{StaticResource ModernTextBox}"
+                                         Text="{Binding RamThreshold}" />
+                                <TextBlock Grid.Column="2" Text="%" Style="{StaticResource SettingLabel}" Margin="6,0,0,0" />
+                            </Grid>
+
+                            <Grid Margin="0,10,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <CheckBox Style="{StaticResource ToggleSwitch}" Content="High GPU"
+                                          IsChecked="{Binding GpuAlertEnabled}" />
+                                <TextBox Grid.Column="1" Width="64" Style="{StaticResource ModernTextBox}"
+                                         Text="{Binding GpuThreshold}" />
+                                <TextBlock Grid.Column="2" Text="%" Style="{StaticResource SettingLabel}" Margin="6,0,0,0" />
+                            </Grid>
+
+                            <Grid Margin="0,10,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <CheckBox Style="{StaticResource ToggleSwitch}" Content="High CPU temperature"
+                                          IsChecked="{Binding CpuTemperatureEnabled}" />
+                                <TextBox Grid.Column="1" Width="64" Style="{StaticResource ModernTextBox}"
+                                         Text="{Binding CpuTemperatureThreshold}" />
+                                <TextBlock Grid.Column="2" Text="&#x00B0;C" Style="{StaticResource SettingLabel}" Margin="6,0,0,0" />
+                            </Grid>
+
+                            <Grid Margin="0,10,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <CheckBox Style="{StaticResource ToggleSwitch}" Content="High GPU temperature"
+                                          IsChecked="{Binding GpuTemperatureEnabled}" />
+                                <TextBox Grid.Column="1" Width="64" Style="{StaticResource ModernTextBox}"
+                                         Text="{Binding GpuTemperatureThreshold}" />
+                                <TextBlock Grid.Column="2" Text="&#x00B0;C" Style="{StaticResource SettingLabel}" Margin="6,0,0,0" />
+                            </Grid>
+
+                            <Grid Margin="0,10,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <CheckBox Style="{StaticResource ToggleSwitch}" Content="Daily data limit"
+                                          IsChecked="{Binding DailyDataEnabled}" />
+                                <TextBox Grid.Column="1" Width="64" Style="{StaticResource ModernTextBox}"
+                                         Text="{Binding DailyDataLimitGb}" />
+                                <TextBlock Grid.Column="2" Text="GB" Style="{StaticResource SettingLabel}" Margin="6,0,0,0" />
+                            </Grid>
+
+                            <Grid Margin="0,10,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <CheckBox Style="{StaticResource ToggleSwitch}" Content="Per-app daily limit"
+                                          IsChecked="{Binding AppDataEnabled}" />
+                                <TextBox Grid.Column="1" Width="64" Style="{StaticResource ModernTextBox}"
+                                         Text="{Binding AppDailyLimitMb}" />
+                                <TextBlock Grid.Column="2" Text="MB" Style="{StaticResource SettingLabel}" Margin="6,0,0,0" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}" Margin="0,10,0,0">
+                        <StackPanel>
+                            <TextBlock Text="Data and diagnostics" Style="{StaticResource SectionTitle}" />
+                            <TextBlock Text="{Binding DataFolder}" Style="{StaticResource MutedText}" Margin="0,6,0,0"
+                                       TextTrimming="CharacterEllipsis" />
+
+                            <WrapPanel Margin="0,10,0,0">
+                                <Button Content="Export report" Style="{StaticResource SecondaryButton}"
+                                        Command="{Binding ExportReportCommand}" Margin="0,0,8,8" />
+                                <Button Content="Open data folder" Style="{StaticResource SecondaryButton}"
+                                        Command="{Binding OpenDataFolderCommand}" Margin="0,0,8,8" />
+                                <Button Content="View log" Style="{StaticResource SecondaryButton}"
+                                        Command="{Binding OpenLogCommand}" Margin="0,0,8,8" />
+                                <Button Content="Reset all history" Style="{StaticResource DangerButton}"
+                                        Command="{Binding ResetHistoryCommand}" Margin="0,0,8,8" />
+                            </WrapPanel>
+
+                            <Border Background="{DynamicResource CardAltBrush}" CornerRadius="8" Padding="10,8" Margin="0,4,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="Privileges" FontSize="11.5" FontWeight="SemiBold" />
+                                    <TextBlock Margin="0,3,0,0">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock" BasedOn="{StaticResource MutedText}">
+                                                <Setter Property="Text" Value="Running as a standard user - per-app TCP measurement is disabled." />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsAdmin}" Value="True">
+                                                        <Setter Property="Text" Value="Running as administrator - measured per-app TCP tracking is enabled." />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <Button Content="Restart as administrator" Style="{StaticResource SecondaryButton}"
+                                            Command="{Binding ElevateCommand}" HorizontalAlignment="Left" Margin="0,8,0,0"
+                                            Visibility="{Binding IsStandardUser, Converter={StaticResource BoolToVis}}" />
+                                </StackPanel>
+                            </Border>
+
+                            <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                <TextBlock Text="PcMonitor" Style="{StaticResource MutedText}" />
+                                <TextBlock Text="{Binding Version}" Style="{StaticResource MutedText}" Margin="5,0,0,0" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

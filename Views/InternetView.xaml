@@ -1,0 +1,151 @@
+<UserControl x:Class="PcMonitor.Views.InternetView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:PcMonitor.Controls">
+    <UserControl.Resources>
+        <Style x:Key="RightCell" TargetType="TextBlock">
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="26,22,26,28">
+            <TextBlock Text="Internet monitor" Style="{StaticResource PageTitle}" />
+            <TextBlock Text="Live throughput and data consumption across Ethernet and Wi-Fi adapters."
+                       Style="{StaticResource PageSubtitle}" />
+
+            <Grid Margin="0,18,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Style="{StaticResource Card}" Margin="0,0,9,0">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#x2193;" Foreground="{DynamicResource AccentBrush}" FontSize="16" />
+                                    <TextBlock Text="DOWNLOAD" Style="{StaticResource MetricLabel}" FontWeight="SemiBold"
+                                               Margin="7,0,0,0" VerticalAlignment="Center" />
+                                </StackPanel>
+                                <TextBlock Text="{Binding DownText}" Style="{StaticResource MetricValue}" />
+                                <TextBlock Text="{Binding DownDetail}" Style="{StaticResource MutedText}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#x2191;" Foreground="{DynamicResource SuccessBrush}" FontSize="16" />
+                                    <TextBlock Text="UPLOAD" Style="{StaticResource MetricLabel}" FontWeight="SemiBold"
+                                               Margin="7,0,0,0" VerticalAlignment="Center" />
+                                </StackPanel>
+                                <TextBlock Text="{Binding UpText}" Style="{StaticResource MetricValue}" />
+                                <TextBlock Text="{Binding UpDetail}" Style="{StaticResource MutedText}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <controls:MiniChart Height="120" Margin="0,14,0,4" Values="{Binding DownSeries}" Values2="{Binding UpSeries}"
+                                            Stroke="{DynamicResource AccentBrush}" Stroke2="{DynamicResource SuccessBrush}"
+                                            GridBrush="{DynamicResource ChartGridBrush}" StrokeThickness="2" />
+
+                        <Grid Margin="0,6,0,0">
+                            <TextBlock Text="{Binding ChartScale}" Style="{StaticResource MutedText}" />
+                            <TextBlock Text="1 MB/s = 1,000 KB/s" Style="{StaticResource MutedText}"
+                                       HorizontalAlignment="Right" />
+                        </Grid>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                            <Rectangle Width="14" Height="3" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
+                            <TextBlock Text="Download" Style="{StaticResource MetricLabel}" Margin="6,0,16,0" />
+                            <Rectangle Width="14" Height="3" Fill="{DynamicResource SuccessBrush}" VerticalAlignment="Center" />
+                            <TextBlock Text="Upload" Style="{StaticResource MetricLabel}" Margin="6,0,0,0" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="1" Style="{StaticResource Card}" Margin="9,0,0,0">
+                    <StackPanel>
+                        <TextBlock Text="CONNECTION" Style="{StaticResource MetricLabel}" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding ConnectionType}" FontSize="19" FontWeight="SemiBold" Margin="0,6,0,0" />
+                        <TextBlock Text="{Binding AdapterSummary}" Style="{StaticResource MutedText}" Margin="0,4,0,0" />
+
+                        <Border Background="{DynamicResource CardAltBrush}" CornerRadius="8" Padding="10" Margin="0,16,0,0">
+                            <StackPanel>
+                                <TextBlock Text="How totals are counted" FontSize="11.5" FontWeight="SemiBold" />
+                                <TextBlock Text="Byte counters from every active physical adapter, de-duplicated so VPN and virtual adapters do not double count. Totals persist across restarts."
+                                           Style="{StaticResource MutedText}" Margin="0,5,0,0" />
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock Text="Per-app attribution is available on the Applications page."
+                                   Style="{StaticResource MutedText}" Margin="0,12,0,0" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <UniformGrid Columns="4" Margin="0,10,0,0">
+                <Border Style="{StaticResource Card}" Margin="0,0,8,0">
+                    <StackPanel>
+                        <TextBlock Text="TODAY" Style="{StaticResource MetricLabel}" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding TodayTotal}" FontSize="23" FontWeight="SemiBold" Margin="0,4,0,0" />
+                        <TextBlock Text="{Binding TodayBreakdown}" Style="{StaticResource MutedText}" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}" Margin="8,0,8,0">
+                    <StackPanel>
+                        <TextBlock Text="LAST 7 DAYS" Style="{StaticResource MetricLabel}" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding WeekTotal}" FontSize="23" FontWeight="SemiBold" Margin="0,4,0,0" />
+                        <TextBlock Text="{Binding WeekBreakdown}" Style="{StaticResource MutedText}" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}" Margin="8,0,8,0">
+                    <StackPanel>
+                        <TextBlock Text="THIS MONTH" Style="{StaticResource MetricLabel}" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding MonthTotal}" FontSize="23" FontWeight="SemiBold" Margin="0,4,0,0" />
+                        <TextBlock Text="{Binding MonthBreakdown}" Style="{StaticResource MutedText}" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}" Margin="8,0,0,0">
+                    <StackPanel>
+                        <TextBlock Text="ALL TIME" Style="{StaticResource MetricLabel}" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding AllTotal}" FontSize="23" FontWeight="SemiBold" Margin="0,4,0,0" />
+                        <TextBlock Text="{Binding AllBreakdown}" Style="{StaticResource MutedText}" />
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <Border Style="{StaticResource Card}" Margin="0,10,0,0">
+                <StackPanel>
+                    <TextBlock Text="ACTIVE ADAPTERS" Style="{StaticResource MetricLabel}" FontWeight="SemiBold" />
+                    <DataGrid ItemsSource="{Binding Adapters}" MaxHeight="240" Margin="0,8,0,0">
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Header="Adapter" Width="*">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                                            <TextBlock Text="{Binding Description}" Style="{StaticResource MutedText}"
+                                                       TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="Type" Binding="{Binding Type}" Width="110" />
+                            <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="100" />
+                            <DataGridTextColumn Header="Link" Binding="{Binding SpeedText}" Width="130" />
+                            <DataGridTextColumn Header="Download" Binding="{Binding DownText}" Width="120"
+                                                ElementStyle="{StaticResource RightCell}" />
+                            <DataGridTextColumn Header="Upload" Binding="{Binding UpText}" Width="120"
+                                                ElementStyle="{StaticResource RightCell}" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

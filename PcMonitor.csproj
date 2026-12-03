@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AssemblyName>PcMonitor</AssemblyName>
+    <RootNamespace>PcMonitor</RootNamespace>
+    <Version>1.0.0</Version>
+    <LangVersion>latest</LangVersion>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <AssemblyTitle>PcMonitor</AssemblyTitle>
+    <Product>PcMonitor</Product>
+    <Description>Local Windows PC hardware and internet usage monitor</Description>
+    <Company>PcMonitor contributors</Company>
+    <Copyright>Copyright (c) 2026 PcMonitor contributors</Copyright>
+    <RepositoryUrl>https://github.com/abdulrahimsaid223-create/PcMonitor</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <!-- WPF requires the manifest to declare PerMonitorV2; the WinForms SDK
+         warning about manifest DPI settings does not apply to this hybrid app. -->
+    <NoWarn>$(NoWarn);WFAC010</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.0" />
+    <PackageReference Include="System.Diagnostics.PerformanceCounter" Version="8.0.0" />
+    <PackageReference Include="System.Management" Version="8.0.0" />
+  </ItemGroup>
+
+  <!-- The test project lives under tests\ and must not be compiled into the app. -->
+  <ItemGroup>
+    <Compile Remove="tests\**" />
+    <EmbeddedResource Remove="tests\**" />
+    <None Remove="tests\**" />
+    <Page Remove="tests\**" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,65 @@
+<Window x:Class="PcMonitor.Views.FloatingWidget"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="PcMonitor widget"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        ResizeMode="NoResize"
+        SizeToContent="WidthAndHeight"
+        WindowStartupLocation="Manual">
+
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+    </Window.Resources>
+
+    <Border x:Name="WidgetBorder"
+            Margin="14"
+            Padding="12,8"
+            CornerRadius="14"
+            Background="{DynamicResource SidebarBrush}"
+            BorderBrush="{DynamicResource BorderBrush}"
+            BorderThickness="1"
+            MouseLeftButtonDown="OnDrag">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="20" ShadowDepth="3" Opacity="0.45" Color="Black" />
+        </Border.Effect>
+
+        <StackPanel Orientation="Horizontal">
+            <StackPanel Orientation="Horizontal" Visibility="{Binding WidgetShowCpu, Converter={StaticResource BoolToVis}}" Margin="0,0,12,0">
+                <TextBlock Text="CPU" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                <TextBlock Text="{Binding WidgetCpu}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" />
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal" Visibility="{Binding WidgetShowRam, Converter={StaticResource BoolToVis}}" Margin="0,0,12,0">
+                <TextBlock Text="RAM" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                <TextBlock Text="{Binding WidgetRam}" FontSize="14" FontWeight="SemiBold" />
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal" Visibility="{Binding WidgetShowGpu, Converter={StaticResource BoolToVis}}" Margin="0,0,12,0">
+                <TextBlock Text="GPU" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                <TextBlock Text="{Binding WidgetGpu}" FontSize="14" FontWeight="SemiBold" />
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal" Visibility="{Binding WidgetShowDownload, Converter={StaticResource BoolToVis}}" Margin="0,0,12,0">
+                <TextBlock Text="&#x2193;" FontSize="12" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,5,0" />
+                <TextBlock Text="{Binding WidgetDown}" FontSize="14" FontWeight="SemiBold" />
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal" Visibility="{Binding WidgetShowUpload, Converter={StaticResource BoolToVis}}" Margin="0,0,10,0">
+                <TextBlock Text="&#x2191;" FontSize="12" Foreground="{DynamicResource SuccessBrush}" VerticalAlignment="Center" Margin="0,0,5,0" />
+                <TextBlock Text="{Binding WidgetUp}" FontSize="14" FontWeight="SemiBold" />
+            </StackPanel>
+
+            <Button Content="&#xE711;" FontFamily="Segoe MDL2 Assets" FontSize="9"
+                    Width="20" Height="20" VerticalAlignment="Center"
+                    Background="Transparent" BorderThickness="0"
+                    Foreground="{DynamicResource TextMutedBrush}"
+                    Cursor="Hand" Click="OnHide"
+                    ToolTip="Hide widget" />
+        </StackPanel>
+    </Border>
+</Window>

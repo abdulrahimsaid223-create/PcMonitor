@@ -1,0 +1,132 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build, test and publish installer
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Validate tag and derive version
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}"
+          if ($tag -notmatch '^v(?<version>\d+\.\d+\.\d+)$') {
+            throw "Release tags must look like v1.0.0 (got '$tag'). Prerelease suffixes are not supported."
+          }
+          "TAG=$tag" >> $env:GITHUB_ENV
+          "VERSION=$($Matches.version)" >> $env:GITHUB_ENV
+          Write-Host "Releasing $tag (version $($Matches.version))"
+
+      - name: Restore dependencies
+        run: dotnet restore .\tests\PcMonitor.Tests\PcMonitor.Tests.csproj
+
+      - name: Build Release
+        run: dotnet build .\PcMonitor.csproj -c Release --no-restore -p:Version=$env:VERSION -p:ContinuousIntegrationBuild=true
+
+      - name: Run tests
+        run: dotnet test .\tests\PcMonitor.Tests\PcMonitor.Tests.csproj -c Release --no-restore -p:Version=$env:VERSION --logger "console;verbosity=normal"
+
+      - name: Publish self-contained win-x64 application
+        shell: pwsh
+        run: .\scripts\publish.ps1 -Version $env:VERSION
+
+      - name: Verify published version and runtime
+        shell: pwsh
+        run: |
+          $exe = "publish\win-x64\PcMonitor.exe"
+          if (-not (Test-Path $exe)) { throw "Published executable is missing." }
+          $version = (Get-Item $exe).VersionInfo.FileVersion
+          if (-not $version.StartsWith($env:VERSION)) {
+            throw "Executable version '$version' does not match tag version '$env:VERSION'."
+          }
+          $runtime = "publish\win-x64\hostfxr.dll"
+          if (-not (Test-Path $runtime)) {
+            throw "Self-contained runtime is missing (hostfxr.dll not published)."
+          }
+          Write-Host "Executable version $version; runtime bundled."
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: |
+          choco install innosetup --no-progress -y
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup installation failed." }
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { throw "ISCC.exe not found after installation." }
+
+      - name: Compile Windows installer
+        shell: pwsh
+        run: .\scripts\build-installer.ps1 -Version $env:VERSION
+
+      - name: Generate SHA-256 checksum
+        shell: pwsh
+        run: |
+          $setup = "artifacts\installer\PcMonitor-Setup.exe"
+          $hash = (Get-FileHash $setup -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  PcMonitor-Setup.exe" | Set-Content "$setup.sha256" -Encoding ascii
+          Get-Content "$setup.sha256"
+
+      - name: Extract release notes for this version
+        shell: pwsh
+        run: |
+          $lines = Get-Content CHANGELOG.md
+          $heading = $lines | Select-String -Pattern ("^## \[" + [regex]::Escape($env:VERSION) + "\]") | Select-Object -First 1
+          if (-not $heading) { throw "CHANGELOG.md has no section for $env:VERSION." }
+          $next = $lines | Select-String -Pattern '^## \[' | Where-Object { $_.LineNumber -gt $heading.LineNumber } | Select-Object -First 1
+          $start = $heading.LineNumber - 1
+          $end = if ($next) { $next.LineNumber - 2 } else { $lines.Count - 1 }
+          $notes = $lines[$start..$end]
+          New-Item -ItemType Directory -Force -Path artifacts | Out-Null
+          $notes | Set-Content artifacts\release-notes.md -Encoding utf8
+          Get-Content artifacts\release-notes.md
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PcMonitor-Setup-${{ env.VERSION }}
+          path: artifacts/installer/*
+          if-no-files-found: error
+
+      - name: Create GitHub release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $assets = @(
+            "artifacts\installer\PcMonitor-Setup.exe",
+            "artifacts\installer\PcMonitor-Setup.exe.sha256"
+          )
+          gh release view $env:TAG *> $null
+          if ($LASTEXITCODE -eq 0) {
+            Write-Host "Release $env:TAG already exists; updating notes and assets."
+            gh release edit $env:TAG --notes-file artifacts\release-notes.md
+            if ($LASTEXITCODE -ne 0) { throw "Updating release notes failed." }
+            gh release upload $env:TAG $assets --clobber
+            if ($LASTEXITCODE -ne 0) { throw "Uploading release assets failed." }
+          }
+          else {
+            gh release create $env:TAG $assets `
+              --title "PcMonitor $env:VERSION" `
+              --notes-file artifacts\release-notes.md `
+              --verify-tag
+            if ($LASTEXITCODE -ne 0) { throw "Creating the GitHub release failed." }
+          }

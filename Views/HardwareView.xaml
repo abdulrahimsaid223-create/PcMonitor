@@ -1,0 +1,203 @@
+<UserControl x:Class="PcMonitor.Views.HardwareView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:PcMonitor.Controls">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="26,22,26,28">
+            <TextBlock Text="Hardware monitor" Style="{StaticResource PageTitle}" />
+            <TextBlock Text="Live sensor and performance data from Windows performance counters and vendor tools."
+                       Style="{StaticResource PageSubtitle}" />
+
+            <Grid Margin="0,18,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource Card}" Margin="0,0,9,10">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="CPU" FontWeight="SemiBold" FontSize="14" />
+                            <TextBlock Grid.Column="1" Text="{Binding CpuName}" Style="{StaticResource MutedText}"
+                                       HorizontalAlignment="Right" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                        </Grid>
+                        <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                            <TextBlock Text="{Binding CpuPercent}" Style="{StaticResource MetricValue}" />
+                            <TextBlock Text="{Binding CpuTemp}" Style="{StaticResource MetricLabel}" Margin="14,0,0,4"
+                                       VerticalAlignment="Bottom" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding CpuUsageDetail}" Style="{StaticResource MutedText}" />
+                        <controls:MiniChart Height="72" Margin="0,10,0,4" Values="{Binding CpuSeries}"
+                                            Stroke="{DynamicResource AccentBrush}"
+                                            Fill="{DynamicResource ChartFillBrush}"
+                                            GridBrush="{DynamicResource ChartGridBrush}" />
+
+                        <Grid Margin="0,10,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="CORES / THREADS" Style="{StaticResource MetricLabel}" FontSize="10" />
+                                <TextBlock Text="{Binding CpuCores}" FontWeight="SemiBold" Margin="0,3,0,0" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="CLOCK" Style="{StaticResource MetricLabel}" FontSize="10" />
+                                <TextBlock Text="{Binding CpuClock}" FontWeight="SemiBold" Margin="0,3,0,0" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="TEMPERATURE" Style="{StaticResource MetricLabel}" FontSize="10" />
+                                <TextBlock Text="{Binding CpuTemp}" FontWeight="SemiBold" Margin="0,3,0,0" />
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Row="0" Grid.Column="1" Style="{StaticResource Card}" Margin="9,0,0,10">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Memory" FontWeight="SemiBold" FontSize="14" />
+                            <TextBlock Grid.Column="1" Text="Physical RAM" Style="{StaticResource MutedText}"
+                                       HorizontalAlignment="Right" VerticalAlignment="Center" />
+                        </Grid>
+                        <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                            <TextBlock Text="{Binding RamPercent}" Style="{StaticResource MetricValue}" />
+                            <TextBlock Text="{Binding RamTotal}" Style="{StaticResource MetricLabel}" Margin="14,0,0,4"
+                                       VerticalAlignment="Bottom" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Used" Style="{StaticResource MutedText}" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding RamUsed}" Style="{StaticResource MutedText}" Margin="5,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <controls:MiniChart Height="72" Margin="0,10,0,4" Values="{Binding RamSeries}"
+                                            Stroke="{DynamicResource SuccessBrush}"
+                                            Fill="{DynamicResource ChartFillBrush}"
+                                            GridBrush="{DynamicResource ChartGridBrush}" />
+
+                        <Grid Margin="0,10,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="IN USE" Style="{StaticResource MetricLabel}" FontSize="10" />
+                                <TextBlock Text="{Binding RamUsed}" FontWeight="SemiBold" Margin="0,3,0,0" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="AVAILABLE" Style="{StaticResource MetricLabel}" FontSize="10" />
+                                <TextBlock Text="{Binding RamAvailable}" FontWeight="SemiBold" Margin="0,3,0,0" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="INSTALLED" Style="{StaticResource MetricLabel}" FontSize="10" />
+                                <TextBlock Text="{Binding RamTotal}" FontWeight="SemiBold" Margin="0,3,0,0" />
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource Card}" Margin="0,0,9,0">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="GPU" FontWeight="SemiBold" FontSize="14" />
+                            <TextBlock Grid.Column="1" Text="{Binding GpuName}" Style="{StaticResource MutedText}"
+                                       HorizontalAlignment="Right" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                        </Grid>
+                        <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                            <TextBlock Text="{Binding GpuPercent}" Style="{StaticResource MetricValue}" />
+                            <TextBlock Text="{Binding GpuTemp}" Style="{StaticResource MetricLabel}" Margin="14,0,0,4"
+                                       VerticalAlignment="Bottom" />
+                        </StackPanel>
+                        <TextBlock Text="NVIDIA GPU via nvidia-smi" Style="{StaticResource MutedText}" />
+                        <controls:MiniChart Height="72" Margin="0,10,0,4" Values="{Binding GpuSeries}"
+                                            Stroke="{DynamicResource WarningBrush}"
+                                            Fill="{DynamicResource ChartFillBrush}"
+                                            GridBrush="{DynamicResource ChartGridBrush}" />
+
+                        <Grid Margin="0,10,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="VRAM" Style="{StaticResource MetricLabel}" FontSize="10" />
+                                <TextBlock Text="{Binding GpuMemory}" FontWeight="SemiBold" Margin="0,3,0,0" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="TEMPERATURE" Style="{StaticResource MetricLabel}" FontSize="10" />
+                                <TextBlock Text="{Binding GpuTemp}" FontWeight="SemiBold" Margin="0,3,0,0" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="CLOCK" Style="{StaticResource MetricLabel}" FontSize="10" />
+                                <TextBlock Text="{Binding GpuClock}" FontWeight="SemiBold" Margin="0,3,0,0" />
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource Card}" Margin="9,0,0,0">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Disk" FontWeight="SemiBold" FontSize="14" />
+                            <TextBlock Grid.Column="1" Text="{Binding DiskName}" Style="{StaticResource MutedText}"
+                                       HorizontalAlignment="Right" VerticalAlignment="Center" />
+                        </Grid>
+                        <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                            <TextBlock Text="{Binding DiskPercent}" Style="{StaticResource MetricValue}" />
+                            <TextBlock Text="{Binding DiskFree}" Style="{StaticResource MetricLabel}"
+                                       Margin="8,0,0,4" VerticalAlignment="Bottom" />
+                            <TextBlock Text="free" Style="{StaticResource MetricLabel}" Margin="5,0,0,4" VerticalAlignment="Bottom" />
+                        </StackPanel>
+                        <TextBlock Text="System volume activity and capacity" Style="{StaticResource MutedText}" />
+                        <controls:MiniChart Height="72" Margin="0,10,0,4" Values="{Binding DiskSeries}"
+                                            Stroke="{DynamicResource DangerBrush}"
+                                            Fill="{DynamicResource ChartFillBrush}"
+                                            GridBrush="{DynamicResource ChartGridBrush}" />
+
+                        <Grid Margin="0,10,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="READ" Style="{StaticResource MetricLabel}" FontSize="10" />
+                                <TextBlock Text="{Binding DiskRead}" FontWeight="SemiBold" Margin="0,3,0,0" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="WRITE" Style="{StaticResource MetricLabel}" FontSize="10" />
+                                <TextBlock Text="{Binding DiskWrite}" FontWeight="SemiBold" Margin="0,3,0,0" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="CAPACITY" Style="{StaticResource MetricLabel}" FontSize="10" />
+                                <TextBlock Text="{Binding DiskTotal}" FontWeight="SemiBold" Margin="0,3,0,0" />
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
